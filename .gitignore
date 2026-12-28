@@ -24,9 +24,8 @@ go.work.sum
 # env file
 .env
 
-# Node/Tailwind
+# Node/Tailwind (public/style.css is now a tracked static asset in ./public)
 /node_modules
-/public/style.css
 package-lock.json
 package.json
 

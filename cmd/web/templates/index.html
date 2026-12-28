@@ -2,46 +2,53 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Money Converter</title>
+    <!-- Uses PageData.Title supplied by internal/handler/web.go (falls back to "Money Converter"). -->
+    <title>{{if .Title}}{{.Title}}{{else}}Money Converter{{end}}</title>
+    <!-- Static stylesheet served from ./public/style.css -->
     <link rel="stylesheet" href="/public/style.css">
 </head>
 <body class="bg-gray-100">
 
     <main>
+        <!-- Main currency conversion form: populated and updated dynamically by /public/app.js -->
         <section id="converter">
-            <input type="number" id="amount" placeholder="Amount">
+            <input type="number" id="amount" placeholder="Amount" min="0" step="any">
 
-            <select id="from"></select>
-            <select id="to"></select>
+            <select id="from" aria-label="From currency"></select>
+            <select id="to" aria-label="To currency"></select>
 
-            <div id="result"></div>
+            <!-- Displays the live converted total or any validation/error message -->
+            <div id="result" aria-live="polite"></div>
         </section>
 
+        <!-- Saved favorite currency pairs (3 quick-load slots persisted in browser localStorage) -->
         <section id="favorites">
             <h2>Favorites</h2>
             <div class="favorite-row">
-                <select class="fav-from" data-index="0"></select>
-                <select class="fav-to" data-index="0"></select>
+                <select class="fav-from" data-index="0" aria-label="Favorite 1 from currency"></select>
+                <select class="fav-to" data-index="0" aria-label="Favorite 1 to currency"></select>
                 <button class="fav-load" data-index="0">Load</button>
             </div>
             <div class="favorite-row">
-                <select class="fav-from" data-index="1"></select>
-                <select class="fav-to" data-index="1"></select>
+                <select class="fav-from" data-index="1" aria-label="Favorite 2 from currency"></select>
+                <select class="fav-to" data-index="1" aria-label="Favorite 2 to currency"></select>
                 <button class="fav-load" data-index="1">Load</button>
             </div>
             <div class="favorite-row">
-                <select class="fav-from" data-index="2"></select>
-                <select class="fav-to" data-index="2"></select>
+                <select class="fav-from" data-index="2" aria-label="Favorite 3 from currency"></select>
+                <select class="fav-to" data-index="2" aria-label="Favorite 3 to currency"></select>
                 <button class="fav-load" data-index="2">Load</button>
             </div>
         </section>
 
+        <!-- Displays the 5 most recent currency conversions stored in browser localStorage -->
         <section id="history">
             <h2>History</h2>
             <div id="history-list"></div>
         </section>
     </main>
 
+    <!-- Browser-side JavaScript served from ./public/app.js -->
     <script src="/public/app.js"></script>
 </body>
 </html>
