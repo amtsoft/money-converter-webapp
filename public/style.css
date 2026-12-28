@@ -1,0 +1,103 @@
+/*
+ * style.css — Visual styling for the Money Converter web application.
+ *
+ * Previously, an empty 0-byte style.css existed in cmd/public/style.css while
+ * the server served static files from ./public. Consolidating style.css here
+ * ensures the browser receives valid styles with no 404 Not Found errors.
+ */
+
+/* Base page layout: clean typography, soft background, and centered content column. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 2rem 1rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f3f4f6;
+    color: #1f2937;
+    line-height: 1.5;
+}
+
+main {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Card-style containers for the Converter, Favorites, and History sections. */
+section {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+h2 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    font-size: 1.125rem;
+}
+
+/* Inputs, dropdown menus, and buttons share consistent sizing and spacing. */
+input[type="number"],
+select,
+button {
+    font-size: 0.95rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background-color: #ffffff;
+}
+
+#converter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Prominent conversion output banner (also shows validation messages when needed). */
+#result {
+    min-height: 1.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #111827;
+}
+
+/* Each favorite row aligns its "From" dropdown, "To" dropdown, and "Load" button side by side. */
+.favorite-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.favorite-row select {
+    flex: 1 1 180px;
+}
+
+.fav-load {
+    cursor: pointer;
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.fav-load:hover {
+    background-color: #1d4ed8;
+}
+
+/* Recent conversion history list items. */
+#history-list > div {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+#history-list > div:last-child {
+    border-bottom: none;
+}
