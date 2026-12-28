@@ -24,8 +24,8 @@ Before running the application, make sure you have:
 ### 1. Clone the repository and download dependencies
 
 ```bash
-git clone https://github.com/amtsoft/money-converter.git
-cd money-converter
+git clone https://github.com/amtsoft/money-converter-webapp.git
+cd money-converter-webapp
 go mod download
 ```
 
@@ -35,7 +35,13 @@ The application requires `API_KEY` to fetch exchange rates and optionally accept
 
 #### Option A: Create a `.env` file in the project root (recommended for local development)
 
-Create a file named `.env` (already ignored by Git in `.gitignore`) with:
+Copy the provided `.env.example` template (`.env` is already ignored by Git in `.gitignore`):
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and replace the placeholder with your real API key:
 
 ```env
 API_KEY=your_exchangerate_api_key_here
@@ -106,7 +112,7 @@ For the full structured QA test case table (positive, negative, and boundary tes
 The codebase is organized using Go's `internal/` layout to keep configuration, conversion logic, and HTTP handling cleanly separated:
 
 ```text
-money-converter-webapp-main/
+money-converter-webapp/
 ├── cmd/
 │   └── web/
 │       └── templates/
@@ -124,6 +130,7 @@ money-converter-webapp-main/
 ├── public/
 │   ├── app.js                    # Frontend logic (debounced conversion, favorites, history)
 │   └── style.css                 # Application stylesheet
+├── .env.example                  # Safe placeholder template for local .env setup
 ├── .gitignore
 ├── go.mod
 ├── go.sum
