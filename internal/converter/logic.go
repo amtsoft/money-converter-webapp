@@ -1,9 +1,3 @@
-// Package converter contains the core currency conversion domain logic and the
-// functions that communicate with the external ExchangeRate-API service.
-//
-// Keeping this logic inside internal/converter separates currency rules and
-// external API communication from HTTP routing and HTML rendering (which live
-// in internal/handler).
 package converter
 
 import (
@@ -17,35 +11,25 @@ import (
 	"time"
 )
 
-// defaultAPIBaseURL is the root address of the ExchangeRate-API v6 service.
 const defaultAPIBaseURL = "https://v6.exchangerate-api.com/v6"
 
 // defaultHTTPTimeout limits how long we wait for the external API to reply.
-// Without a timeout, a slow or unresponsive external service could hang our server.
 const defaultHTTPTimeout = 10 * time.Second
 
-// Named validation errors describe the exact input problems that can happen
-// during currency conversion. Callers (such as HTTP handlers and unit tests)
-// can inspect these errors using errors.Is to return clear feedback.
 var (
-	// ErrInvalidAmount indicates an amount is not a real finite number (NaN or Infinity).
 	ErrInvalidAmount = errors.New("amount must be a valid finite number")
 
-	// ErrNegativeAmount indicates the user supplied an amount less than zero.
 	ErrNegativeAmount = errors.New("amount cannot be negative")
 
-	// ErrInvalidRate indicates the exchange rate is zero, negative, or not a finite number.
 	ErrInvalidRate = errors.New("exchange rate must be a positive finite number")
 
-	// ErrInvalidCurrencyCode indicates a currency code is not a valid 3-letter ISO 4217 code.
 	ErrInvalidCurrencyCode = errors.New("currency code must be a 3-letter ISO code")
 )
 
 // ConversionRequest holds all input details for a single currency conversion.
 // Every field (Amount, FromCurrency, ToCurrency) is populated by the HTTP handler
-// so validation and conversion operate on one complete, self-describing structure.
 type ConversionRequest struct {
-	// Amount is the numeric amount of money to convert (must be >= 0).
+
 	Amount float64
 
 	// FromCurrency is the 3-letter source currency code (for example, "USD").
@@ -55,8 +39,6 @@ type ConversionRequest struct {
 	ToCurrency string
 }
 
-// APIResponse maps the JSON payload returned by ExchangeRate-API's
-// "/pair/{from}/{to}" endpoint into Go fields.
 type APIResponse struct {
 	Result         string  `json:"result"`
 	ConversionRate float64 `json:"conversion_rate"`
@@ -65,15 +47,11 @@ type APIResponse struct {
 
 // CurrencyCode represents a single supported currency: its 3-letter ISO code
 // and its full human-readable name.
-//
-// Note: Field names ("Code" and "Name") match the exact JSON keys read by public/app.js.
 type CurrencyCode struct {
 	Code string
 	Name string
 }
 
-// SupportedCodesResponse maps the JSON payload returned by ExchangeRate-API's
-// "/codes" endpoint into Go fields.
 type SupportedCodesResponse struct {
 	Result         string     `json:"result"`
 	SupportedCodes [][]string `json:"supported_codes"`
@@ -87,7 +65,6 @@ func NormalizeCurrencyCode(code string) string {
 }
 
 // ValidateCurrencyCode verifies that a currency code is exactly 3 ASCII letters
-// (such as "USD", "EUR", or "JPY"), matching the international ISO 4217 standard.
 func ValidateCurrencyCode(code string) error {
 	normalized := NormalizeCurrencyCode(code)
 	if len(normalized) != 3 {
@@ -121,10 +98,6 @@ func ValidateRequest(req ConversionRequest) error {
 }
 
 // RoundToCents rounds a decimal number to 2 decimal places (standard half-away-from-zero).
-//
-// Computers store floating-point numbers in binary, which can produce tiny
-// artifacts like 114.99999999999999 instead of 115.00, or "-0.00".
-// Rounding cleanly prevents those glitches from reaching the user interface.
 func RoundToCents(value float64) float64 {
 	rounded := math.Round(value*100) / 100
 	if rounded == 0 {
@@ -177,7 +150,6 @@ func GetRate(apiKey, from, to string) (float64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("failed to contact exchange rate API: %w", err)
 	}
-	// Close the response body when this function returns to avoid leaking network resources.
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
@@ -200,9 +172,7 @@ func GetRate(apiKey, from, to string) (float64, error) {
 	return result.ConversionRate, nil
 }
 
-// GetSupportedCodes fetches the complete list of currencies supported by
-// ExchangeRate-API. It is called once at startup so the app can cache the list
-// in memory rather than calling the external API on every page load.
+// GetSupportedCodes fetches the complete list of currencies supported by ExchangeRate-API. 
 func GetSupportedCodes(apiKey string) ([]CurrencyCode, error) {
 	endpoint := fmt.Sprintf("%s/%s/codes", defaultAPIBaseURL, url.PathEscape(apiKey))
 

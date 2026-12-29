@@ -1,6 +1,4 @@
-// Package config_test (using package config for white-box testing) verifies
-// that startup configuration loading behaves predictably under every condition:
-// missing API keys, default ports, custom ports, invalid ports, and .env files.
+// Package config_test (using package config for white-box testing) 
 package config
 
 import (
@@ -11,7 +9,7 @@ import (
 )
 
 // TestLoadFromEnv_MissingAPIKey confirms the application refuses to start
-// when API_KEY is missing or contains only blank spaces (corresponds to TC-07).
+// when API_KEY is missing or contains only blank spaces
 func TestLoadFromEnv_MissingAPIKey(t *testing.T) {
 	testCases := []struct {
 		name   string
@@ -39,7 +37,7 @@ func TestLoadFromEnv_MissingAPIKey(t *testing.T) {
 }
 
 // TestLoadFromEnv_ValidWithDefaultPort confirms that providing API_KEY succeeds
-// and automatically falls back to port "8080" when PORT is not set.
+// and automatically defaults to port "8080" when PORT is not set.
 func TestLoadFromEnv_ValidWithDefaultPort(t *testing.T) {
 	t.Setenv("API_KEY", "test-api-key-123")
 	t.Setenv("PORT", "")
@@ -56,8 +54,8 @@ func TestLoadFromEnv_ValidWithDefaultPort(t *testing.T) {
 	}
 }
 
-// TestLoadFromEnv_CustomPort verifies that custom port values (with or without
-// a leading colon) are parsed cleanly, while invalid ports are rejected.
+// TestLoadFromEnv_CustomPort verifies that custom ports
+// are parsed cleanly and invalid ports are rejected.
 func TestLoadFromEnv_CustomPort(t *testing.T) {
 	testCases := []struct {
 		name      string

@@ -1,11 +1,3 @@
-// Package handler owns the HTTP layer of the money converter web application.
-//
-// Its responsibilities are cleanly separated from main.go and internal/config:
-//   - Parse the HTML template once during startup (failing cleanly if missing).
-//   - Serve the home page (GET /).
-//   - Serve the cached list of supported currencies as JSON (GET /codes).
-//   - Validate incoming conversion requests, look up rates, run the conversion,
-//     and send structured JSON responses (GET /convert).
 package handler
 
 import (
@@ -23,46 +15,30 @@ import (
 )
 
 // PageData holds data passed into the HTML page template (cmd/web/templates/index.html).
-// Keeping PageData separate from ConversionResponse fixes the previous design issue
-// where a template data struct was reused as an API JSON payload.
+// Keeping PageData separate from ConversionResponse 
 type PageData struct {
 	Title string
 }
 
-// ConversionResponse defines the JSON payload returned by GET /convert.
-//
-// We keep the JSON key capitalized as "Result" so the existing browser script
-// (public/app.js, which reads `data.Result`) stays 100% compatible.
 type ConversionResponse struct {
 	Result float64 `json:"Result"`
 }
 
 // Handler groups all dependencies needed to serve HTTP requests.
 // Storing dependencies on a struct avoids global state and makes each HTTP
-// route easy to test in isolation using Go's net/http/httptest package.
+// route easy to test in isolation 
 type Handler struct {
-	// tmpl is the pre-parsed index.html template loaded once when NewHandler runs.
 	tmpl *template.Template
 
-	// apiKey is forwarded to converter.GetRate when looking up live exchange rates.
 	apiKey string
 
-	// codes stores the ordered list of supported currencies fetched once at startup.
 	codes []converter.CurrencyCode
 
-	// supportedCodeSet is a fast lookup table built from codes so ServeConvert can
-	// verify that requested currencies are actually supported.
 	supportedCodeSet map[string]struct{}
 
-	// getRate is the function used to look up exchange rates.
-	// In production it points to converter.GetRate; in automated unit tests it can
-	// be replaced with a mock function so tests run offline without a real API key.
 	getRate func(apiKey, from, to string) (float64, error)
 }
 
-// NewHandler parses the HTML template at templatePath and constructs a ready-to-use
-// Handler. Returning an error (instead of panicking via template.Must) lets main.go
-// handle startup problems gracefully.
 func NewHandler(templatePath, apiKey string, codes []converter.CurrencyCode) (*Handler, error) {
 	tmpl, err := template.ParseFiles(templatePath)
 	if err != nil {
@@ -90,8 +66,6 @@ func NewHandler(templatePath, apiKey string, codes []converter.CurrencyCode) (*H
 
 // ServeIndex handles GET / by rendering the pre-parsed index.html page.
 func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
-	// In Go's http.ServeMux, "/" matches any unmatched URL path. Checking for an
-	// exact "/" ensures unknown URLs like "/does-not-exist" return 404 Not Found.
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
@@ -131,15 +105,7 @@ func (h *Handler) ServeCodes(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// ServeConvert handles GET /convert?amount=<number>&from=<ISO>&to=<ISO>.
-//
-// Step-by-step flow:
-//  1. Verify the HTTP method is GET.
-//  2. Read and validate required query parameters (amount, from, to).
-//  3. Populate a complete converter.ConversionRequest (Amount, FromCurrency, ToCurrency).
-//  4. If from and to are identical (e.g., USD -> USD), use a 1:1 rate immediately;
-//     otherwise look up the live exchange rate.
-//  5. Calculate the converted amount via converter.Convert and return JSON.
+
 func (h *Handler) ServeConvert(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -161,21 +127,18 @@ func (h *Handler) ServeConvert(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Parse the amount string into a floating-point number.
 	amount, err := strconv.ParseFloat(rawAmount, 64)
 	if err != nil {
 		http.Error(w, "Amount must be a valid number", http.StatusBadRequest)
 		return
 	}
 
-	// Build a complete ConversionRequest with all three fields populated.
 	req := converter.ConversionRequest{
 		Amount:       amount,
 		FromCurrency: from,
 		ToCurrency:   to,
 	}
 
-	// Validate the amount (finite, non-negative) and 3-letter ISO currency code format.
 	if err := converter.ValidateRequest(req); err != nil {
 		http.Error(w, userFriendlyValidationMessage(err), http.StatusBadRequest)
 		return

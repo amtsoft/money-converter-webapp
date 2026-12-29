@@ -1,13 +1,3 @@
-/**
- * app.js — Browser-side logic for the Money Converter web application.
- *
- * This script runs inside the user's web browser and handles four tasks:
- *   1. Loading the list of supported currencies from the Go server (/codes).
- *   2. Sending conversion requests to the Go server (/convert) as the user types.
- *   3. Saving and displaying the 5 most recent conversions in browser localStorage.
- *   4. Saving and loading up to 3 favorite currency pairs in browser localStorage.
- */
-
 // In-memory list of currencies fetched from GET /codes on page startup.
 let currencies = [];
 
@@ -62,11 +52,7 @@ function scheduleConvert() {
     debounceTimer = setTimeout(convert, 400);
 }
 
-/**
- * Reads the current amount and currency selections, calls GET /convert on the
- * Go server, validates the returned JSON, displays the result rounded to 2
- * decimal places, and records successful conversions in history.
- */
+
 async function convert() {
     const amount = document.getElementById('amount').value.trim();
     const from = document.getElementById('from').value;
@@ -86,7 +72,6 @@ async function convert() {
         const response = await fetch(`/convert?${query}`);
 
         if (!response.ok) {
-            // Show the server's plain-English validation message when available.
             const serverMessage = (await response.text()).trim();
             resultDiv.textContent = serverMessage || 'Conversion failed';
             return;
@@ -118,9 +103,6 @@ document.getElementById('to').addEventListener('change', scheduleConvert);
  * Conversion History (persisted locally in the user's browser via localStorage)
  * -------------------------------------------------------------------------- */
 
-/**
- * Reads the saved conversion history array from localStorage (returns [] if none exists).
- */
 function loadHistory() {
     const raw = localStorage.getItem('history');
     return raw ? JSON.parse(raw) : [];
@@ -161,9 +143,6 @@ renderHistory();
  * Favorite Currency Pairs (up to 3 quick-load slots saved in localStorage)
  * -------------------------------------------------------------------------- */
 
-/**
- * Loads the 3-slot favorites array from localStorage (defaults to 3 empty slots).
- */
 function loadFavorites() {
     const raw = localStorage.getItem('favorites');
     return raw ? JSON.parse(raw) : [null, null, null];

@@ -1,9 +1,3 @@
-// web_test.go uses Go's built-in net/http/httptest package to simulate real
-// browser HTTP requests against our web handlers (/, /codes, and /convert).
-//
-// Because we substitute a fast in-memory mock for the external exchange-rate
-// lookup (`h.getRate`), every HTTP test runs in milliseconds without needing
-// internet access or a real ExchangeRate-API key.
 package handler
 
 import (
@@ -40,8 +34,7 @@ func newTestHandler(t *testing.T, rateFn func(apiKey, from, to string) (float64,
 	return h
 }
 
-// TestNewHandler_MissingTemplate ensures NewHandler returns an error cleanly
-// instead of panicking when the HTML template file cannot be found.
+// TestNewHandler_MissingTemplate ensures NewHandler returns an error when the HTML template file cannot be found.
 func TestNewHandler_MissingTemplate(t *testing.T) {
 	_, err := NewHandler("nonexistent/path/index.html", "test-api-key", nil)
 	if err == nil {
@@ -91,7 +84,7 @@ func TestServeIndex(t *testing.T) {
 	})
 }
 
-// TestServeCodes verifies GET /codes returns the cached currency list as JSON (TC-06).
+// TestServeCodes verifies GET /codes returns the cached currency list as JSON.
 func TestServeCodes(t *testing.T) {
 	h := newTestHandler(t, nil)
 
@@ -118,7 +111,7 @@ func TestServeCodes(t *testing.T) {
 
 // TestServeConvert exercises valid conversions, same-currency conversions,
 // validation failures (invalid amount, missing parameters, negative amounts,
-// unsupported currency codes), and external API errors (TC-01 through TC-05).
+// unsupported currency codes), and external API errors
 func TestServeConvert(t *testing.T) {
 	t.Run("TC-01 valid currency conversion returns 200 and JSON Result", func(t *testing.T) {
 		var capturedAPIKey, capturedFrom, capturedTo string
