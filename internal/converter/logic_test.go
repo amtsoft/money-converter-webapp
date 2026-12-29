@@ -1,10 +1,3 @@
-// logic_test.go contains table-driven unit tests for the core currency
-// conversion math and input validation in logic.go.
-//
-// Why "table-driven" tests?
-// In Go, listing test inputs and expected outcomes in a structured table makes
-// it easy for anyone (even a non-specialist) to read every scenario at a glance
-// and add new edge cases in a single line.
 package converter
 
 import (
